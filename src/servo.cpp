@@ -133,19 +133,18 @@ void Servo::setMaxAngle(float maxAngle)
   logger->debug(LOGTAG, "changed maxAngle of servo to %.2f", maxAngle / 100.0);
 }
 
-void Servo::setMaxPosition(long maxPosition)
+void Servo::addCalibrationPoint(int val, int mappedTo)
 //****************************************************************************************
 {
-  this->maxPosition = (maxPosition > this->minPosition) ? maxPosition : this->maxPosition;
-  logger->debug(LOGTAG, "changed maxPosition of servo to %d", this->maxPosition);
+  scale.addCalibrationPoint(val, mappedTo);
 }
 
-void Servo::setMinPosition(long minPosition)
+void Servo::clearCalibration()
 //****************************************************************************************
 {
-  this->minPosition = (minPosition < this->maxPosition) ? minPosition : this->minPosition;
-  logger->debug(LOGTAG, "changed minPosition of servo to %d", this->minPosition);
+  scale.clearCalibration();
 }
+
 
 void Servo::moveToAngle(float angle, bool parkAfter)
 //****************************************************************************************
@@ -158,22 +157,7 @@ void Servo::moveToAngle(float angle, bool parkAfter)
 void Servo::moveToPosition(long position, bool parkAfter)
 //****************************************************************************************
 {
-  if (position < minPosition)
-  {
-    applyPulseWidth((inverted) ? maxPulse : minPulse);
-  }
-  else if (position > maxPosition)
-  {
-    applyPulseWidth((inverted) ? minPulse : maxPulse);
-  }
-  else
-  {
-    logger->debug(LOGTAG, "min: %d, max:%d, minpw: %d, maxpw:%d, pos: %d", minPosition, maxPosition, minPulse, maxPulse, position);
-    applyPulseWidth(map(position, minPosition, maxPosition, 
-                        (inverted) ? maxPulse : minPulse, 
-                        (inverted) ? minPulse : maxPulse));
-  } 
-
+  applyPulseWidth(scale(position));
   parking = parkAfter;
 }
 
@@ -205,8 +189,6 @@ void Servo::initialize(uint8_t cp, uint8_t ep, bool en, u_int minpw, u_int maxpw
   lastChange = 0;
 
   maxAngle = 18000;
-  minPosition = 0;
-  maxPosition = 100;
   inverted = false;
 
   speed = 1;

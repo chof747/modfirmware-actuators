@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <modfw_component.h>
+#include "calibrated_scale.h"
 
 namespace ModFirmWare
 {
@@ -22,8 +23,9 @@ namespace ModFirmWare
 
     void setMaxAngle(float maxAngle);
     float getMaxAngle() { return maxAngle / 100.0;}
-    void setMaxPosition(long maxPosition);
-    void setMinPosition(long minPosition);
+    void addCalibrationPoint(int val, int mappedTo);
+    void clearCalibration();
+
     void invert(bool inverted = true);
 
     void moveToAngle(float angle, bool parkAfter = false);
@@ -33,8 +35,7 @@ namespace ModFirmWare
     void disable();
 
   protected:
-    long minPosition;
-    long maxPosition;
+    CalibratedScale scale;
 
     long maxAngle;
     bool inverted;
