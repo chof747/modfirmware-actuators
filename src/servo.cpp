@@ -1,5 +1,9 @@
 #include "servo.h"
 
+#ifdef ESP32
+#include <esp_arduino_version.h>
+#endif
+
 #define LOGTAG "servo"
 
 #ifdef ESP32
@@ -56,9 +60,16 @@ bool Servo::setup(Application *app)
   }
 
 #ifdef ESP32
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  if (!ledcAttachChannel(controlPin, pwmFrequency, pwmResolution, pwmChannel))
+  {
+    return false;
+  }
+#else
   ledcSetup(pwmChannel, pwmFrequency, pwmResolution);
   // Attach the PWM channel to the specified GPIO pin
   ledcAttachPin(controlPin, pwmChannel);
+#endif
   logger->debug(LOGTAG, "Attaching servo to pwm channel = %d via pin %d (f:%d, r:%d)",
                 pwmChannel, controlPin, pwmFrequency, pwmResolution);
 #else
@@ -110,7 +121,11 @@ void Servo::loop()
   }
 
   #ifdef ESP32
+  #if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(controlPin, pwm);
+  #else
   ledcWrite(pwmChannel, pwm);
+  #endif
   #else
   analogWriteFrequency(50);
   analogWrite(controlPin, pwm);  
