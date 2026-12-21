@@ -5,6 +5,10 @@ using namespace ModFirmWare;
 int CalibratedScale::operator()(int input)
 //****************************************************************************************
 {
+  if (calibrationPoints.empty())
+  {
+    return 0;
+  }
   auto a = calibrationPoints.lower_bound(input);
 
   if (a == calibrationPoints.end())

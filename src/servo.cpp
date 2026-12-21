@@ -172,6 +172,11 @@ void Servo::moveToAngle(float angle, bool parkAfter)
 void Servo::moveToPosition(long position, bool parkAfter)
 //****************************************************************************************
 {
+  if (scale.empty())
+  {
+    logger->warn(LOGTAG, "Cannot move servo without calibration points");
+    return;
+  }
   applyPulseWidth(scale(position));
   parking = parkAfter;
 }
